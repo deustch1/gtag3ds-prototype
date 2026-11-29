@@ -16,9 +16,9 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install 3DS Libraries
+      - name: Install 3DS Development Packages
         run: |
-          dkp-pacman -Syu --noconfirm 3ds-dev
+          dkp-pacman -Sy --noconfirm 3ds-dev
 
       - name: Compile 3DSX Binary
         run: |
