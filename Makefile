@@ -29,7 +29,7 @@ export PATH			:= $(DEVKITARM)/bin:$(PATH)
 
 CFILES		:= $(wildcard *.c)
 PICAFILES	:= $(wildcard *.v.pica)
-OFILES		:= $(CFILES:.c=.o) $(PICAFILES:.v.pica=.o)
+OFILES		:= $(CFILES:.c=.o) $(PICAFILES:.v.pica=.shbin.o)
 
 .PHONY: all clean
 
@@ -38,11 +38,11 @@ all: $(BUILD) $(TARGET).3dsx
 $(BUILD):
 	mkdir -p $(BUILD)
 
-# Fixed rule to compile .v.pica shader into build/vshader.o
-$(BUILD)/%.o: %.v.pica
-	picasso $< $(BUILD)/$*.gsh
-	arm-none-eabi-as -o $@ $(BUILD)/$*.gsh
-	@rm -f $(BUILD)/$*.gsh
+# Compile .v.pica shader using picasso and bin2s
+$(BUILD)/%.shbin.o: %.v.pica
+	picasso -o $(BUILD)/$*.shbin $<
+	bin2s $(BUILD)/$*.shbin | arm-none-eabi-as -o $@
+	@rm -f $(BUILD)/$*.shbin
 
 $(BUILD)/%.o: %.c
 	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
