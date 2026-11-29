@@ -16,9 +16,9 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install Libraries if Needed
+      - name: Install 3DS Dependencies
         run: |
-          dkp-pacman -Sy --noconfirm citro3d libctru || true
+          dkp-pacman -Sy --noconfirm 3ds-dev || true
 
       - name: Compile 3DSX Binary
         run: |
