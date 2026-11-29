@@ -16,10 +16,13 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install 3DS SDK Packages
+      - name: Initialize Pacman & Install 3DS SDK
         run: |
-          dgp-pacman -Syu --noconfirm || true
-          dkp-pacman -S --noconfirm 3ds-dev citro3d libctru || true
+          # Update pacman repository databases
+          dkp-pacman -Syy --noconfirm
+          
+          # Install 3ds-dev (includes libctru, citro3d, and toolchain binaries)
+          dkp-pacman -S --noconfirm 3ds-dev
 
       - name: Compile 3DSX Binary
         run: |
