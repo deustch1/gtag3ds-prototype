@@ -4,10 +4,24 @@ SOURCES		:= .
 INCLUDES	:= .
 
 ARCH		:= -march=armv6k -mtune=mpcore -mfloat-abi=hard -ftree-vectorize
-CFLAGS		:= -g -Wall -O3 $(ARCH) -ffunction-sections -I$(CURDIR) -I$(DEVKITPRO)/libctru/include -I$(DEVKITPRO)/citro3d/include -I$(DEVKITPRO)/citro2d/include -I$(DEVKITPRO)/portlibs/3ds/include -I$(CURDIR)/$(BUILD) -D__3DS__
+CFLAGS		:= -g -Wall -O3 $(ARCH) -ffunction-sections \
+			   -I$(CURDIR) \
+			   -I$(DEVKITPRO)/libctru/include \
+			   -I$(DEVKITPRO)/libctru/libctru/include \
+			   -I$(DEVKITPRO)/citro3d/include \
+			   -I$(DEVKITPRO)/citro2d/include \
+			   -I$(DEVKITPRO)/portlibs/3ds/include \
+			   -I$(CURDIR)/$(BUILD) -D__3DS__
+
 CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions
 ASFLAGS		:= -g $(ARCH)
-LDFLAGS		:= -specs=3dsx.specs -g $(ARCH) -L$(DEVKITPRO)/libctru/lib -L$(DEVKITPRO)/citro3d/lib -L$(DEVKITPRO)/citro2d/lib -L$(DEVKITPRO)/portlibs/3ds/lib -Wl,--start-group -lcitro2d -lcitro3d -lctru -lm -Wl,--end-group
+LDFLAGS		:= -specs=3dsx.specs -g $(ARCH) \
+			   -L$(DEVKITPRO)/libctru/lib \
+			   -L$(DEVKITPRO)/libctru/libctru/lib \
+			   -L$(DEVKITPRO)/citro3d/lib \
+			   -L$(DEVKITPRO)/citro2d/lib \
+			   -L$(DEVKITPRO)/portlibs/3ds/lib \
+			   -Wl,--start-group -lcitro2d -lcitro3d -lctru -lm -Wl,--end-group
 
 export DEVKITPRO	?= /opt/devkitpro
 export DEVKITARM	?= $(DEVKITPRO)/devkitARM
