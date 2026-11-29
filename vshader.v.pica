@@ -1,0 +1,23 @@
+; Simple Vertex Shader for citro3d
+.alias position v0
+.alias color    v1
+.alias texcoord v2
+
+.out out_pos    position
+.out out_color  color
+.out out_texcoord texcoord
+
+.uniform block projection
+
+.entry
+.proc main
+    ; Multiply position by projection matrix
+    dp4 out_pos.x, projection[0], position
+    dp4 out_pos.y, projection[1], position
+    dp4 out_pos.z, projection[2], position
+    dp4 out_pos.w, projection[3], position
+
+    mov out_color, color
+    mov out_texcoord, texcoord
+.ret
+.end
