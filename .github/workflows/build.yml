@@ -18,10 +18,10 @@ jobs:
 
       - name: Initialize Pacman & Install 3DS SDK
         run: |
-          # Update pacman repository databases
-          dkp-pacman -Syy --noconfirm
+          # Initialize keyrings and sync repositories
+          dkp-pacman -Syyu --noconfirm || true
           
-          # Install 3ds-dev (includes libctru, citro3d, and toolchain binaries)
+          # Install complete 3DS development package (includes libctru, citro3d, and headers)
           dkp-pacman -S --noconfirm 3ds-dev
 
       - name: Compile 3DSX Binary
