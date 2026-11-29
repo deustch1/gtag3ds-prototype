@@ -1,0 +1,29 @@
+name: Build Nintendo 3DS Homebrew
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Compile 3DSX Binary
+        run: |
+          make
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gorillatag-3dsx
+          path: |
+            *.3dsx
+            *.smdh
