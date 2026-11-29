@@ -18,10 +18,7 @@ jobs:
 
       - name: Clean and Manually Install 3DS SDK Headers
         run: |
-          # Remove existing directories if present to prevent git clone conflicts
           rm -rf /opt/devkitpro/libctru /opt/devkitpro/citro3d
-          
-          # Download fresh official libctru and citro3d headers
           git clone --depth 1 https://github.com/devkitPro/libctru.git /opt/devkitpro/libctru
           git clone --depth 1 https://github.com/devkitPro/citro3d.git /opt/devkitpro/citro3d
 
