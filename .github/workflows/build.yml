@@ -9,12 +9,25 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: grit/devkitarm:latest # Using an alternative stable mirror container
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Install DevkitPro & 3DS SDK Natively
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget curl gdebi-core lsb-release software-properties-common
+
+          # Add devkitPro repository key and source
+          sudo wget -O /etc/apt/trusted.gpg.d/devkitpro.gpg https://pkg.devkitpro.org/devkitpro-pubkey.gpg
+          echo "deb https://pkg.devkitpro.org/apt stable main" | sudo tee /etc/apt/sources.list.d/devkitpro.list
+          sudo apt-get update
+
+          # Install devkitARM and 3DS development packages
+          sudo apt-get install -y devkitpro-keyring
+          sudo apt-get update
+          sudo apt-get install -y 3ds-dev
 
       - name: Compile 3DSX Binary
         run: |
