@@ -7,7 +7,7 @@
 #include <string.h>
 
 #define DISPLAY_TRANSFER_FLAGS \
-    (GX_TRANSFER_FLIP_VERTICAL(0) | GX_TRANSFER_OUT_FORMAT(GX_PIXFMT_RGB8) | GX_TRANSFER_IN_FORMAT(GX_PIXFMT_RGB8))
+    (GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_FORMAT(GX_PIXFMT_RGB8) | GX_TRANSFER_IN_FORMAT(GX_PIXFMT_RGB8))
 
 // Control Schemes
 typedef enum {
@@ -169,12 +169,23 @@ int main(int argc, char** argv) {
 
     loadSettings();
 
-    C3D_RenderTarget* target = C3D_RenderTargetCreate(240, 400, GPU_RB_RGBA8, GPU_RB_DEPTH24);
+    C3D_RenderTarget* target = C3D_RenderTargetCreate(240, 400, GPU_RB_RGBA8, GPU_RB_DEPTH24_STENCIL8);
     C3D_RenderTargetSetOutput(target, GFX_TOP, GFX_LEFT, DISPLAY_TRANSFER_FLAGS);
 
-    vshader_dvlb = DVLB_FromFile("vshader.v.pica");
-    shaderProgramInit(&program, vshader_dvlb);
-    C3D_SetProgram(&program);
+    // Modern Shader Loading Routine
+    FILE* f = fopen("vshader.v.pica", "rb");
+    if (f) {
+        fseek(f, 0, SEEK_END);
+        long size = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        u32* shaderBuf = (u32*)linearAlloc(size);
+        fread(shaderBuf, 1, size, f);
+        fclose(f);
+        vshader_dvlb = DVLB_ParseFile(shaderBuf, size);
+    }
+    
+    shaderProgramInit(&program);
+    C3D_BindProgram(&program);
 
     generateProceduralTextures();
     hidGyroscopeEnable();
@@ -209,8 +220,8 @@ int main(int argc, char** argv) {
             }
         }
 
-        // Ball Summon on D-Pad Down tap
-        if (kDown & KEY_DNDOWN) {
+        // Ball Summon on D-Pad Down tap (Corrected from KEY_DNDOWN)
+        if (kDown & KEY_DDOWN) {
             ballPos[0] = rightHandPos[0];
             ballPos[1] = rightHandPos[1];
             ballPos[2] = rightHandPos[2];
@@ -223,10 +234,10 @@ int main(int argc, char** argv) {
             camPitch = 0.0f;
         }
 
-        int16_t gyroRate[3];
-        hidGyroRead(gyroRate);
-        camYaw -= (float)gyroRate[1] * 0.00005f * settings.gyroSens;
-        camPitch -= (float)gyroRate[0] * 0.00005f * settings.gyroSens;
+        angularRate gyroRate;
+        hidGyroRead(&gyroRate); // Corrected pointer reference
+        camYaw -= (float)gyroRate.y * 0.00005f * settings.gyroSens;
+        camPitch -= (float)gyroRate.x * 0.00005f * settings.gyroSens;
 
         if (camPitch > 1.2f) camPitch = 1.2f;
         if (camPitch < -1.2f) camPitch = -1.2f;
@@ -255,13 +266,13 @@ int main(int argc, char** argv) {
         ballPos[1] += ballVel[1];
         ballPos[2] += ballVel[2];
         
-        // Simple Goal Trigger check (e.g. around x=0, y=2.5, z=-3)
+        // Simple Goal Trigger check
         if (ballPos[1] < 2.6f && ballPos[1] > 2.2f && fabs(ballPos[0]) < 0.8f && fabs(ballPos[2] - (-3.0f)) < 0.8f && ballVel[1] < 0.0f) {
             settings.totalGoals++;
             goalFlashed = true;
             goalFlashTimer = 30;
             saveSettings();
-            ballPos[1] = 2.0f; // reset ball slightly above
+            ballPos[1] = 2.0f;
         }
 
         if (ballPos[1] < 0.2f) {
@@ -277,7 +288,7 @@ int main(int argc, char** argv) {
         C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
         u32 clearColor = goalFlashed ? 0xFFD700FF : 0x68B0FFFF;
         C3D_RenderTargetClear(target, C3D_CLEAR_COLOR | C3D_CLEAR_DEPTH, clearColor, 0);
-        C3D_FrameEnd();
+        C3D_FrameEnd(0); // Corrected to pass sync flag
         
         // Debug Console Output (Bottom Screen)
         consoleClear();
