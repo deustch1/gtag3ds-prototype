@@ -16,15 +16,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Bypass Cloudflare 403 for Pacman
+      - name: Manually Install 3DS SDK Headers (Bypass Pacman)
         run: |
-          # Use wget with a dkp-pacman user agent to prevent Cloudflare blocks
-          echo 'XferCommand = /usr/bin/wget -U "dkp-pacman" --passive-ftp -c -O %o %u' >> /etc/pacman.conf
-
-      - name: Install 3DS SDK
-        run: |
-          dkp-pacman -Syyu --noconfirm
-          dkp-pacman -S --noconfirm 3ds-dev
+          # Download official libctru and citro3d headers directly to bypass 403 blocks
+          git clone --depth 1 https://github.com/devkitPro/libctru.git /opt/devkitpro/libctru
+          git clone --depth 1 https://github.com/devkitPro/citro3d.git /opt/devkitpro/citro3d
 
       - name: Compile 3DSX Binary
         run: |
