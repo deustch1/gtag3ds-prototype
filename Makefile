@@ -1,66 +1,41 @@
-#---------------------------------------------------------------------------------
-.SUFFIXES:
-#---------------------------------------------------------------------------------
+TARGET		:= gorillatag_3ds
+BUILD		:= build
+SOURCES		:= .
+INCLUDES	:= .
 
-ifeq ($(strip $(DEVKITPRO)),)
-export DEVKITPRO	:=	/opt/devkitpro
-endif
+ARCH		:= -march=armv6k -mtune=mpcore -mfloat-abi=hard -ftree-vectorize
+CFLAGS		:= -g -Wall -O3 $(ARCH) -ffunction-sections $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) -I$(CURDIR)/$(BUILD) -D__3DS__
+CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions
+ASFLAGS		:= -g $(ARCH)
+LDFLAGS		:= -specs=3dsx.specs -g $(ARCH) -Wl,--start-group -lcitro3d -lctru -lm -Wl,--end-group
 
-export DEVKITARM	:=	$(DEVKITPRO)/devkitARM
-export PATH			:=	$(DEVKITARM)/bin:$(PATH)
+export DEVKITPRO	?= /opt/devkitpro
+export DEVKITARM	?= $(DEVKITPRO)/devkitARM
+export PATH			:= $(DEVKITARM)/bin:$(PATH)
 
-#---------------------------------------------------------------------------------
-# Target configuration
-#---------------------------------------------------------------------------------
-TARGET		:=	gorillatag_3ds
-BUILD		:=	build
-SOURCES		:=	.
-INCLUDES	:=	.
-
-#---------------------------------------------------------------------------------
-# Options
-#---------------------------------------------------------------------------------
-ARCH		:=	-march=armv6k -mtune=mpcore -mfloat-abi=hard -ftree-vectorize
-CFLAGS		:=	-g -Wall -O3 $(ARCH) -ffunction-sections \
-				$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
-				-I$(CURDIR)/$(BUILD) -D__3DS__
-
-CXXFLAGS	:=	$(CFLAGS) -fno-rtti -fno-exceptions
-
-ASFLAGS		:=	-g $(ARCH)
-LDFLAGS		:=	-specs=3dsx.specs -g $(ARCH) -Wl,--start-group -lcitro3d -lctru -lm -Wl,--end-group
-
-#---------------------------------------------------------------------------------
-ifneq ($(BUILD),$(notdir $(CURDIR)))
-#---------------------------------------------------------------------------------
-
-export OUTPUT	:=	$(CURDIR)/$(TARGET)
-export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
-
-CFILES		:=	$(notdir $(wildcard $(foreach dir,$(SOURCES),$(dir)/*.c)))
-PICAFILES	:=	$(notdir $(wildcard $(foreach dir,$(SOURCES),$(dir)/*.v.pica)))
-
-export OFILES	:=	$(CFILES:.c=.o) $(PICAFILES:.v.pica=.o)
-
-export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir))
-
-export BUILD	:=	$(CURDIR)/$(BUILD)
+CFILES		:= $(wildcard *.c)
+PICAFILES	:= $(wildcard *.v.pica)
+OFILES		:= $(CFILES:.c=.o) $(PICAFILES:.v.pica=.o)
 
 .PHONY: all clean
 
-all:
-	@[ -d $(BUILD) ] || mkdir -p $(BUILD)
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
+all: $(BUILD) $(TARGET).3dsx
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+%.o: %.v.pica
+	picasso $< $(BUILD)/$*.gsh
+	bin2s $(BUILD)/$*.gsh | arm-none-eabi-as -o $(BUILD)/$*.o
+
+$(BUILD)/%.o: %.c
+	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
+
+$(TARGET).elf: $(addprefix $(BUILD)/, $(OFILES))
+	arm-none-eabi-gcc $(LDFLAGS) $^ -o $@
+
+$(TARGET).3dsx: $(TARGET).elf
+	3dsxtool $< $@ --smdh=$(TARGET).smdh 2>/dev/null || 3dsxtool $< $@
 
 clean:
-	@echo "cleaning ..."
-	@rm -fr $(BUILD) $(TARGET).elf $(TARGET).3dsx $(TARGET).smdh
-
-#---------------------------------------------------------------------------------
-else
-#---------------------------------------------------------------------------------
-
-include $(DEVKITARM)/3ds_rules
-
-#---------------------------------------------------------------------------------
-endif
+	rm -fr $(BUILD) $(TARGET).elf $(TARGET).3dsx $(TARGET).smdh
