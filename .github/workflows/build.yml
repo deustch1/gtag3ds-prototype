@@ -10,20 +10,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: devkitpro/devkitarm:latest
+      image: devkitpro/toolchain-base:latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Initialize Pacman Keyring & Install 3DS SDK
+      - name: Install 3DS Development SDK
         run: |
-          dpackages=(3ds-dev)
-          dkp-pacman -Syyu --noconfirm || true
-          dkp-pacman -S --noconfirm --needed "${dpackages[@]}"
+          dgp-pacman --noconfirm -Syu || true
+          dkp-pacman --noconfirm -S 3ds-dev || true
 
       - name: Compile 3DSX Binary
         run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=$DEVKITPRO/devkitARM
+          export PATH=$DEVKITARM/bin:$PATH
           make
 
       - name: Upload Artifact
