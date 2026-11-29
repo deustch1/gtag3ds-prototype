@@ -16,12 +16,17 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install 3DS Dependencies
+      - name: Install 3DS SDK Packages
         run: |
-          dkp-pacman -Sy --noconfirm 3ds-dev || true
+          dgp-pacman -Syu --noconfirm || true
+          dkp-pacman -S --noconfirm 3ds-dev citro3d libctru || true
 
       - name: Compile 3DSX Binary
         run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=$DEVKITPRO/devkitARM
+          export CTRULIB=$DEVKITPRO/libctru
+          export PATH=$DEVKITARM/bin:$PATH
           make
 
       - name: Upload Artifact
