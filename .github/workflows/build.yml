@@ -16,12 +16,21 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Clone 3DS SDK Repositories
+      - name: Prepare and Clone 3DS SDK Correctly
         run: |
+          # Ensure /opt/devkitpro exists and is fully writable
+          mkdir -p /opt/devkitpro
+          chmod 777 /opt/devkitpro
+          
+          # Clean old folders and clone fresh copies
           rm -rf /opt/devkitpro/libctru /opt/devkitpro/citro3d /opt/devkitpro/citro2d
+          
           git clone --depth 1 https://github.com/devkitPro/libctru.git /opt/devkitpro/libctru
           git clone --depth 1 https://github.com/devkitPro/citro3d.git /opt/devkitpro/citro3d
           git clone --depth 1 https://github.com/devkitPro/citro2d.git /opt/devkitpro/citro2d
+          
+          # Verify that ctru.h actually exists in the expected location
+          ls -l /opt/devkitpro/libctru/include/ctru.h
 
       - name: Compile 3DSX Binary
         run: |
