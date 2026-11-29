@@ -9,29 +9,29 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Download 3DS SDK Headers & Libraries
+      - name: Bypass Cloudflare 403 for Pacman
         run: |
-          sudo mkdir -p /opt/devkitpro
-          sudo chmod 777 /opt/devkitpro
-          cd /opt/devkitpro
-          
-          # Clone official minimal libctru and citro3d headers to satisfy build dependencies
-          git clone --depth 1 https://github.com/devkitPro/libctru.git libctru
-          git clone --depth 1 https://github.com/devkitPro/citro3d.git citro3d
-          
-          # Download a precompiled devkitARM toolchain or setup paths
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
+          # Use wget with a dkp-pacman user agent to prevent Cloudflare blocks
+          echo 'XferCommand = /usr/bin/wget -U "dkp-pacman" --passive-ftp -c -O %o %u' >> /etc/pacman.conf
+
+      - name: Install 3DS SDK
+        run: |
+          dkp-pacman -Syyu --noconfirm
+          dkp-pacman -S --noconfirm 3ds-dev
 
       - name: Compile 3DSX Binary
         run: |
           export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=$DEVKITPRO/devkitARM
           export CTRULIB=$DEVKITPRO/libctru
+          export PATH=$DEVKITARM/bin:$PATH
           make
 
       - name: Upload Artifact
