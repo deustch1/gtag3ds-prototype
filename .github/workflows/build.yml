@@ -27,8 +27,8 @@ jobs:
           git clone --depth 1 https://github.com/devkitPro/citro3d.git /tmp/citro3d
           git clone --depth 1 https://github.com/devkitPro/citro2d.git /tmp/citro2d
           
-          # Move files into their proper target paths
-          cp -r /tmp/libctru/libctru/* /opt/devkitpro/libctru/
+          # Move files directly from the root of the temp folders into /opt/devkitpro/
+          cp -r /tmp/libctru/* /opt/devkitpro/libctru/
           cp -r /tmp/citro3d/* /opt/devkitpro/citro3d/
           cp -r /tmp/citro2d/* /opt/devkitpro/citro2d/
           
