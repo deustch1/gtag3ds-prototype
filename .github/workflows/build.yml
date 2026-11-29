@@ -10,11 +10,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: devkitpro/libcitro3d:latest
+      image: devkitpro/devkitarm:latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Install Libraries if Needed
+        run: |
+          dkp-pacman -Sy --noconfirm citro3d libctru || true
 
       - name: Compile 3DSX Binary
         run: |
