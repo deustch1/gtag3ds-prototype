@@ -10,18 +10,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: devkitpro/toolchain-base:latest
+      image: devkitpro/devkitarm:latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install 3DS Development SDK
-        run: |
-          dgp-pacman --noconfirm -Syu || true
-          dkp-pacman --noconfirm -S 3ds-dev || true
-
-      - name: Compile 3DSX Binary
+      - name: Bypass Package Sync & Compile
+        shell: bash
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=$DEVKITPRO/devkitARM
