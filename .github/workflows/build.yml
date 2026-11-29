@@ -10,14 +10,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: devkitpro/devkitarm:latest
+      image: grit/devkitarm:latest # Using an alternative stable mirror container
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Bypass Package Sync & Compile
-        shell: bash
+      - name: Compile 3DSX Binary
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=$DEVKITPRO/devkitARM
