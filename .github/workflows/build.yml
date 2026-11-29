@@ -16,11 +16,19 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Clean and Manually Install 3DS SDK Headers
+      - name: Properly Install and Structure 3DS SDK Headers
         run: |
-          rm -rf /opt/devkitpro/libctru /opt/devkitpro/citro3d
-          git clone --depth 1 https://github.com/devkitPro/libctru.git /opt/devkitpro/libctru
-          git clone --depth 1 https://github.com/devkitPro/citro3d.git /opt/devkitpro/citro3d
+          # Remove old directories if they exist
+          rm -rf /opt/devkitpro/libctru /opt/devkitpro/citro3d /tmp/libctru /tmp/citro3d
+          
+          # Clone repositories to temporary locations
+          git clone --depth 1 https://github.com/devkitPro/libctru.git /tmp/libctru
+          git clone --depth 1 https://github.com/devkitPro/citro3d.git /tmp/citro3d
+          
+          # Move files into their correct expected paths under /opt/devkitpro
+          mkdir -p /opt/devkitpro/libctru /opt/devkitpro/citro3d
+          cp -r /tmp/libctru/libctru/* /opt/devkitpro/libctru/
+          cp -r /tmp/citro3d/* /opt/devkitpro/citro3d/
 
       - name: Compile 3DSX Binary
         run: |
