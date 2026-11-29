@@ -16,20 +16,23 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Prepare and Clone 3DS SDK Correctly
+      - name: Correctly Structure 3DS SDK Headers
         run: |
-          # Ensure /opt/devkitpro exists and is fully writable
-          mkdir -p /opt/devkitpro
-          chmod 777 /opt/devkitpro
+          # Create clean temporary and target directories
+          rm -rf /tmp/libctru /tmp/citro3d /tmp/citro2d
+          mkdir -p /opt/devkitpro/libctru /opt/devkitpro/citro3d /opt/devkitpro/citro2d
           
-          # Clean old folders and clone fresh copies
-          rm -rf /opt/devkitpro/libctru /opt/devkitpro/citro3d /opt/devkitpro/citro2d
+          # Clone into temporary directories
+          git clone --depth 1 https://github.com/devkitPro/libctru.git /tmp/libctru
+          git clone --depth 1 https://github.com/devkitPro/citro3d.git /tmp/citro3d
+          git clone --depth 1 https://github.com/devkitPro/citro2d.git /tmp/citro2d
           
-          git clone --depth 1 https://github.com/devkitPro/libctru.git /opt/devkitpro/libctru
-          git clone --depth 1 https://github.com/devkitPro/citro3d.git /opt/devkitpro/citro3d
-          git clone --depth 1 https://github.com/devkitPro/citro2d.git /opt/devkitpro/citro2d
+          # Move files into their proper target paths
+          cp -r /tmp/libctru/libctru/* /opt/devkitpro/libctru/
+          cp -r /tmp/citro3d/* /opt/devkitpro/citro3d/
+          cp -r /tmp/citro2d/* /opt/devkitpro/citro2d/
           
-          # Verify that ctru.h actually exists in the expected location
+          # Verify the header file now exists
           ls -l /opt/devkitpro/libctru/include/ctru.h
 
       - name: Compile 3DSX Binary
