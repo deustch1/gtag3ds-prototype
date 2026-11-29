@@ -9,29 +9,29 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: devkitpro/devkitarm:latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Initialize Pacman & Install 3DS SDK
+      - name: Download 3DS SDK Headers & Libraries
         run: |
-          # Corrected dkp-pacman command to properly sync and update keyring
-          dkp-pacman -Syyu --noconfirm || true
-          dkp-pacman -S --noconfirm devkitpro-keyring || true
-          dkp-pacman -Syyu --noconfirm
+          sudo mkdir -p /opt/devkitpro
+          sudo chmod 777 /opt/devkitpro
+          cd /opt/devkitpro
           
-          # Install 3ds-dev containing ctru.h, citro3d.h, and all required library headers
-          dkp-pacman -S --noconfirm 3ds-dev
+          # Clone official minimal libctru and citro3d headers to satisfy build dependencies
+          git clone --depth 1 https://github.com/devkitPro/libctru.git libctru
+          git clone --depth 1 https://github.com/devkitPro/citro3d.git citro3d
+          
+          # Download a precompiled devkitARM toolchain or setup paths
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
 
       - name: Compile 3DSX Binary
         run: |
           export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=$DEVKITPRO/devkitARM
           export CTRULIB=$DEVKITPRO/libctru
-          export PATH=$DEVKITARM/bin:$PATH
           make
 
       - name: Upload Artifact
