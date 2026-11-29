@@ -7,7 +7,7 @@
 #include <string.h>
 
 #define DISPLAY_TRANSFER_FLAGS \
-    (GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_FORMAT(GX_PIXFMT_RGB8) | GX_TRANSFER_IN_FORMAT(GX_PIXFMT_RGB8))
+    (GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGB8) | GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGB8))
 
 // Control Schemes
 typedef enum {
@@ -188,7 +188,6 @@ int main(int argc, char** argv) {
     C3D_BindProgram(&program);
 
     generateProceduralTextures();
-    hidGyroscopeEnable();
 
     while (aptMainLoop()) {
         hidScanInput();
@@ -220,7 +219,7 @@ int main(int argc, char** argv) {
             }
         }
 
-        // Ball Summon on D-Pad Down tap (Corrected from KEY_DNDOWN)
+        // Ball Summon on D-Pad Down tap
         if (kDown & KEY_DDOWN) {
             ballPos[0] = rightHandPos[0];
             ballPos[1] = rightHandPos[1];
@@ -235,7 +234,7 @@ int main(int argc, char** argv) {
         }
 
         angularRate gyroRate;
-        hidGyroRead(&gyroRate); // Corrected pointer reference
+        hidGyroRead(&gyroRate);
         camYaw -= (float)gyroRate.y * 0.00005f * settings.gyroSens;
         camPitch -= (float)gyroRate.x * 0.00005f * settings.gyroSens;
 
@@ -288,7 +287,7 @@ int main(int argc, char** argv) {
         C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
         u32 clearColor = goalFlashed ? 0xFFD700FF : 0x68B0FFFF;
         C3D_RenderTargetClear(target, C3D_CLEAR_COLOR | C3D_CLEAR_DEPTH, clearColor, 0);
-        C3D_FrameEnd(0); // Corrected to pass sync flag
+        C3D_FrameEnd(0);
         
         // Debug Console Output (Bottom Screen)
         consoleClear();
