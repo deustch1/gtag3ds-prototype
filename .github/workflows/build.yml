@@ -9,27 +9,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup DevkitPro Environment
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y wget gdebi-core lsb-release software-properties-common
-          sudo wget -O /etc/apt/trusted.gpg.d/devkitpro.gpg https://pkg.devkitpro.org/devkitpro-pubkey.gpg
-          echo "deb https://pkg.devkitpro.org/apt stable main" | sudo tee /etc/apt/sources.list.d/devkitpro.list
-          sudo apt-get update
-          sudo apt-get install -y devkitpro-keyring
-          sudo apt-get update
-          sudo apt-get install -y 3ds-dev
-
       - name: Compile 3DSX Binary
         run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=$DEVKITPRO/devkitARM
-          export PATH=$DEVKITARM/bin:$PATH
           make
 
       - name: Upload Artifact
