@@ -16,14 +16,14 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Configure DevkitPro Repositories & Install 3DS SDK
+      - name: Initialize Pacman & Install 3DS SDK
         run: |
-          # Ensure pacman keys and mirrors are correctly updated
-          dgp-pacman -Syyu --noconfirm || true
+          # Corrected dkp-pacman command to properly sync and update keyring
+          dkp-pacman -Syyu --noconfirm || true
           dkp-pacman -S --noconfirm devkitpro-keyring || true
           dkp-pacman -Syyu --noconfirm
           
-          # Install 3ds-dev which contains ctru.h, citro3d.h, and all required libraries
+          # Install 3ds-dev containing ctru.h, citro3d.h, and all required library headers
           dkp-pacman -S --noconfirm 3ds-dev
 
       - name: Compile 3DSX Binary
