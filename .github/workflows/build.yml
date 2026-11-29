@@ -16,10 +16,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Configure Pacman & Install 3DS SDK
+      - name: Initialize Pacman Keyring & Install 3DS SDK
         run: |
-          echo 'Server = https://pkg.devkitpro.org/$repo/$arch' > /opt/devkitpro/pacman/etc/pacman.d/rust.conf
-          dkp-pacman -Sy --noconfirm 3ds-dev || dkp-pacman -S --noconfirm 3ds-dev
+          dpackages=(3ds-dev)
+          dkp-pacman -Syyu --noconfirm || true
+          dkp-pacman -S --noconfirm --needed "${dpackages[@]}"
 
       - name: Compile 3DSX Binary
         run: |
