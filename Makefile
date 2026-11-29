@@ -38,9 +38,11 @@ all: $(BUILD) $(TARGET).3dsx
 $(BUILD):
 	mkdir -p $(BUILD)
 
-%.o: %.v.pica
+# Fixed rule to compile .v.pica shader into build/vshader.o
+$(BUILD)/%.o: %.v.pica
 	picasso $< $(BUILD)/$*.gsh
-	arm-none-eabi-as -o $(BUILD)/$*.o $(BUILD)/$*.gsh || true
+	arm-none-eabi-as -o $@ $(BUILD)/$*.gsh
+	@rm -f $(BUILD)/$*.gsh
 
 $(BUILD)/%.o: %.c
 	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
