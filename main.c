@@ -1,6 +1,6 @@
 #include <citro3d.h>
 #include <citro2d.h>
-#include <ctru.h>
+#include <3ds.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
