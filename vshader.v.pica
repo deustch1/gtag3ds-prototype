@@ -1,6 +1,6 @@
 ; Basic 3DS Vertex Shader for Citro3D
 
-.uniform projection
+.fvec projection[4]
 
 .entry
 .proc main
