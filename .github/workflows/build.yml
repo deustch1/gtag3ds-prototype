@@ -16,10 +16,10 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install 3DS Libraries via dkp-pacman
+      - name: Install 3DS Environment via dkp-pacman
         run: |
-          drs-pacman -Syu --noconfirm || true
-          dkp-pacman -S --noconfirm 3ds-libctru 3ds-citro3d 3ds-citro2d picasso bin2s
+          dkp-pacman -Syu --noconfirm || true
+          dkp-pacman -S --noconfirm 3ds-dev picasso
 
       - name: Compile 3DSX Binary
         run: |
