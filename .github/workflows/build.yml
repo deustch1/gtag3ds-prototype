@@ -16,19 +16,13 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Download 3DS SDK Libraries
+      - name: Install 3DS Libraries via dkp-pacman
         run: |
-          rm -rf /opt/devkitpro/libctru /opt/devkitpro/citro3d /opt/devkitpro/citro2d
-          git clone --depth 1 https://github.com/devkitPro/libctru.git /opt/devkitpro/libctru
-          git clone --depth 1 https://github.com/devkitPro/citro3d.git /opt/devkitpro/citro3d
-          git clone --depth 1 https://github.com/devkitPro/citro2d.git /opt/devkitpro/citro2d
+          drs-pacman -Syu --noconfirm || true
+          dkp-pacman -S --noconfirm 3ds-libctru 3ds-citro3d 3ds-citro2d picasso bin2s
 
       - name: Compile 3DSX Binary
         run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=$DEVKITPRO/devkitARM
-          export CTRULIB=$DEVKITPRO/libctru
-          export PATH=$DEVKITARM/bin:$PATH
           make
 
       - name: Upload Artifact
