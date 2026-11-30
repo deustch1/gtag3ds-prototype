@@ -1,9 +1,5 @@
 ; Basic 3DS Vertex Shader for Citro3D
-; DVS (Default Vertex Shader) template
 
-.gsh gay
-
-; Uniforms
 .uniform projection
 
 .entry
