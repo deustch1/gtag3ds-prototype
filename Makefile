@@ -7,7 +7,6 @@ ARCH		:= -march=armv6k -mtune=mpcore -mfloat-abi=hard -ftree-vectorize
 CFLAGS		:= -g -Wall -O3 $(ARCH) -ffunction-sections \
 			   -I$(CURDIR) \
 			   -I$(DEVKITPRO)/libctru/include \
-			   -I$(DEVKITPRO)/libctru/libctru/include \
 			   -I$(DEVKITPRO)/citro3d/include \
 			   -I$(DEVKITPRO)/citro2d/include \
 			   -I$(DEVKITPRO)/portlibs/3ds/include \
@@ -15,9 +14,10 @@ CFLAGS		:= -g -Wall -O3 $(ARCH) -ffunction-sections \
 
 CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions
 ASFLAGS		:= -g $(ARCH)
+
+# Corrected library paths matching standard devkitPro pacman layout
 LDFLAGS		:= -specs=3dsx.specs -g $(ARCH) \
 			   -L$(DEVKITPRO)/libctru/lib \
-			   -L$(DEVKITPRO)/libctru/libctru/lib \
 			   -L$(DEVKITPRO)/citro3d/lib \
 			   -L$(DEVKITPRO)/citro2d/lib \
 			   -L$(DEVKITPRO)/portlibs/3ds/lib \
@@ -48,7 +48,7 @@ $(BUILD)/%.o: %.c
 	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
 
 $(TARGET).elf: $(addprefix $(BUILD)/, $(OFILES))
-	arm-none-eabi-gcc $(LDFLAGS) $^ -o $@
+	arm-none-eabi-gcc $^ $(LDFLAGS) -o $@
 
 $(TARGET).3dsx: $(TARGET).elf
 	3dsxtool $< $@ --smdh=$(TARGET).smdh 2>/dev/null || 3dsxtool $< $@
